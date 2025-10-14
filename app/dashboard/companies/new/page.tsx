@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import { useState } from 'react';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { createCompany, selectCompany } from '@/store/slices/companySlice';
-import { createCompanyWebsite } from '@/store/slices/companyWebsiteSlice';
-import { uploadCompanyDocument } from '@/store/slices/companyDocumentSlice';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { Button } from '@/components/ui/button';
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { createCompany, selectCompany } from "@/store/slices/companySlice";
+import { createCompanyWebsite } from "@/store/slices/companyWebsiteSlice";
+import { uploadCompanyDocument } from "@/store/slices/companyDocumentSlice";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -17,8 +17,23 @@ import {
   FormLabel,
   FormMessage,
   FormDescription,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+
+// Validation functions for GST and PAN
+const validateGSTNumber = (gstNumber: string): boolean => {
+  if (!gstNumber) return false; // Required field
+
+  // Check length: GST number should be exactly 15 characters
+  return gstNumber.length > 10;
+};
+
+const validatePANNumber = (panNumber: string): boolean => {
+  if (!panNumber) return false; // Required field
+
+  // Check length: PAN number should be exactly 10 characters
+  return panNumber.length === 10;
+};
 
 interface CompanyFormValues {
   // Required fields
@@ -58,50 +73,58 @@ const NewCompanyPage = () => {
   const dispatch = useAppDispatch();
   const { loading, error } = useAppSelector(selectCompany);
 
-  const [websites, setWebsites] = useState<Array<{ url: string; title?: string }>>([{ url: '', title: '' }]);
-  const [documents, setDocuments] = useState<Array<{ name: string; file: File | null }>>([]);
+  const [websites, setWebsites] = useState<
+    Array<{ url: string; title?: string }>
+  >([{ url: "", title: "" }]);
+  const [documents, setDocuments] = useState<
+    Array<{ name: string; file: File | null }>
+  >([]);
 
   const form = useForm<CompanyFormValues>({
     defaultValues: {
-      companyCode: '',
-      companyName: '',
-      address1: '',
+      companyCode: "",
+      companyName: "",
+      address1: "",
       isBrand: false,
-      companyLegalName: '',
-      tagline: '',
-      email: '',
-      mobile: '',
-      landline: '',
-      address2: '',
-      postalCode: '',
-      gstNumber: '',
-      panNumber: '',
-      contactPersonFirstName: '',
-      contactPersonLastName: '',
-      contactPersonEmail: '',
-      contactPersonMobile: '',
-      establishedYear: '' as any,
-      about: '',
+      companyLegalName: "",
+      tagline: "",
+      email: "",
+      mobile: "",
+      landline: "",
+      address2: "",
+      postalCode: "",
+      gstNumber: "",
+      panNumber: "",
+      contactPersonFirstName: "",
+      contactPersonLastName: "",
+      contactPersonEmail: "",
+      contactPersonMobile: "",
+      establishedYear: "" as any,
+      about: "",
     },
   });
 
   const addWebsite = () => {
-    setWebsites([...websites, { url: '', title: '' }]);
+    setWebsites([...websites, { url: "", title: "" }]);
   };
 
   const removeWebsite = (index: number) => {
     setWebsites(websites.filter((_, i) => i !== index));
   };
 
-  const updateWebsite = (index: number, field: 'url' | 'title', value: string) => {
+  const updateWebsite = (
+    index: number,
+    field: "url" | "title",
+    value: string
+  ) => {
     const updated = [...websites];
     updated[index][field] = value;
     setWebsites(updated);
   };
 
   const addDocument = () => {
-    const input = document.createElement('input');
-    input.type = 'file';
+    const input = document.createElement("input");
+    input.type = "file";
     input.onchange = (e: any) => {
       const file = e.target.files?.[0];
       if (file) {
@@ -131,13 +154,13 @@ const NewCompanyPage = () => {
       for (const doc of documents) {
         if (doc.file) {
           const formData = new FormData();
-          formData.append('name', doc.name);
-          formData.append('file', doc.file);
+          formData.append("name", doc.name);
+          formData.append("file", doc.file);
           await dispatch(uploadCompanyDocument({ companyId, formData }));
         }
       }
 
-      router.push('/dashboard');
+      router.push("/dashboard");
     }
   };
 
@@ -146,30 +169,38 @@ const NewCompanyPage = () => {
       <div className="min-h-screen p-8">
         <div className="mx-auto max-w-4xl">
           <div className="mb-8">
-            <Button variant="ghost" onClick={() => router.push('/dashboard')}>
+            <Button variant="ghost" onClick={() => router.push("/dashboard")}>
               ← Back to Dashboard
             </Button>
             <h1 className="mt-4 text-3xl font-bold">Create New Company</h1>
             <p className="mt-2 text-muted-foreground">
-              Add a new company. If contact person email and mobile are provided, a company admin user will be created automatically.
+              Add a new company. If contact person email and mobile are
+              provided, a company admin user will be created automatically.
             </p>
           </div>
 
           <div className="rounded-lg border bg-card p-6">
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-8"
+              >
                 {/* Basic Information */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold border-b pb-2">Basic Information</h3>
+                  <h3 className="text-lg font-semibold border-b pb-2">
+                    Basic Information
+                  </h3>
 
                   <div className="grid grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
                       name="companyName"
                       rules={{
-                        required: 'Company name is required',
-                        maxLength: { value: 256, message: 'Max 256 characters' }
+                        required: "Company name is required",
+                        maxLength: {
+                          value: 256,
+                          message: "Max 256 characters",
+                        },
                       }}
                       render={({ field }) => (
                         <FormItem>
@@ -186,8 +217,8 @@ const NewCompanyPage = () => {
                       control={form.control}
                       name="companyCode"
                       rules={{
-                        required: 'Company code is required',
-                        maxLength: { value: 64, message: 'Max 64 characters' }
+                        required: "Company code is required",
+                        maxLength: { value: 64, message: "Max 64 characters" },
                       }}
                       render={({ field }) => (
                         <FormItem>
@@ -204,12 +235,17 @@ const NewCompanyPage = () => {
                   <FormField
                     control={form.control}
                     name="companyLegalName"
-                    rules={{ maxLength: { value: 256, message: 'Max 256 characters' } }}
+                    rules={{
+                      maxLength: { value: 256, message: "Max 256 characters" },
+                    }}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Company Legal Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="Acme Corporation Pvt Ltd" {...field} />
+                          <Input
+                            placeholder="Acme Corporation Pvt Ltd"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -219,12 +255,17 @@ const NewCompanyPage = () => {
                   <FormField
                     control={form.control}
                     name="tagline"
-                    rules={{ maxLength: { value: 256, message: 'Max 256 characters' } }}
+                    rules={{
+                      maxLength: { value: 256, message: "Max 256 characters" },
+                    }}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Tagline</FormLabel>
                         <FormControl>
-                          <Input placeholder="Your trusted travel partner" {...field} />
+                          <Input
+                            placeholder="Your trusted travel partner"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -244,7 +285,9 @@ const NewCompanyPage = () => {
                             className="h-4 w-4"
                           />
                         </FormControl>
-                        <FormLabel className="!mt-0">Is this a brand?</FormLabel>
+                        <FormLabel className="!mt-0">
+                          Is this a brand?
+                        </FormLabel>
                       </FormItem>
                     )}
                   />
@@ -252,7 +295,9 @@ const NewCompanyPage = () => {
 
                 {/* Contact Information */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold border-b pb-2">Contact Information</h3>
+                  <h3 className="text-lg font-semibold border-b pb-2">
+                    Contact Information
+                  </h3>
 
                   <div className="grid grid-cols-3 gap-4">
                     <FormField
@@ -261,15 +306,22 @@ const NewCompanyPage = () => {
                       rules={{
                         pattern: {
                           value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                          message: 'Invalid email address',
+                          message: "Invalid email address",
                         },
-                        maxLength: { value: 256, message: 'Max 256 characters' }
+                        maxLength: {
+                          value: 256,
+                          message: "Max 256 characters",
+                        },
                       }}
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Company Email</FormLabel>
                           <FormControl>
-                            <Input type="email" placeholder="info@acme.com" {...field} />
+                            <Input
+                              type="email"
+                              placeholder="info@acme.com"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -279,7 +331,9 @@ const NewCompanyPage = () => {
                     <FormField
                       control={form.control}
                       name="mobile"
-                      rules={{ maxLength: { value: 64, message: 'Max 64 characters' } }}
+                      rules={{
+                        maxLength: { value: 64, message: "Max 64 characters" },
+                      }}
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Mobile</FormLabel>
@@ -294,7 +348,9 @@ const NewCompanyPage = () => {
                     <FormField
                       control={form.control}
                       name="landline"
-                      rules={{ maxLength: { value: 64, message: 'Max 64 characters' } }}
+                      rules={{
+                        maxLength: { value: 64, message: "Max 64 characters" },
+                      }}
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Landline</FormLabel>
@@ -306,34 +362,49 @@ const NewCompanyPage = () => {
                       )}
                     />
                   </div>
-
                 </div>
 
                 {/* Websites */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between border-b pb-2">
                     <h3 className="text-lg font-semibold">Websites</h3>
-                    <Button type="button" variant="outline" size="sm" onClick={addWebsite}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={addWebsite}
+                    >
                       + Add Website
                     </Button>
                   </div>
 
                   {websites.map((website, index) => (
-                    <div key={index} className="flex gap-4 items-start p-4 rounded border">
+                    <div
+                      key={index}
+                      className="flex gap-4 items-start p-4 rounded border"
+                    >
                       <div className="flex-1 space-y-4">
                         <div>
-                          <label className="text-sm font-medium">Website URL *</label>
+                          <label className="text-sm font-medium">
+                            Website URL *
+                          </label>
                           <Input
                             value={website.url}
-                            onChange={(e) => updateWebsite(index, 'url', e.target.value)}
+                            onChange={(e) =>
+                              updateWebsite(index, "url", e.target.value)
+                            }
                             placeholder="https://example.com"
                           />
                         </div>
                         <div>
-                          <label className="text-sm font-medium">Title (Optional)</label>
+                          <label className="text-sm font-medium">
+                            Title (Optional)
+                          </label>
                           <Input
-                            value={website.title || ''}
-                            onChange={(e) => updateWebsite(index, 'title', e.target.value)}
+                            value={website.title || ""}
+                            onChange={(e) =>
+                              updateWebsite(index, "title", e.target.value)
+                            }
                             placeholder="Main Website"
                           />
                         </div>
@@ -356,23 +427,34 @@ const NewCompanyPage = () => {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between border-b pb-2">
                     <h3 className="text-lg font-semibold">Documents</h3>
-                    <Button type="button" variant="outline" size="sm" onClick={addDocument}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={addDocument}
+                    >
                       + Upload Document
                     </Button>
                   </div>
 
                   {documents.length === 0 ? (
                     <p className="text-sm text-muted-foreground py-4">
-                      No documents uploaded yet. Click "Upload Document" to add files.
+                      No documents uploaded yet. Click "Upload Document" to add
+                      files.
                     </p>
                   ) : (
                     <div className="space-y-2">
                       {documents.map((doc, index) => (
-                        <div key={index} className="flex items-center justify-between p-3 rounded border">
+                        <div
+                          key={index}
+                          className="flex items-center justify-between p-3 rounded border"
+                        >
                           <div className="flex-1">
                             <p className="text-sm font-medium">{doc.name}</p>
                             <p className="text-xs text-muted-foreground">
-                              {doc.file ? `${(doc.file.size / 1024).toFixed(2)} KB` : ''}
+                              {doc.file
+                                ? `${(doc.file.size / 1024).toFixed(2)} KB`
+                                : ""}
                             </p>
                           </div>
                           <Button
@@ -391,14 +473,16 @@ const NewCompanyPage = () => {
 
                 {/* Address Information */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold border-b pb-2">Address Information</h3>
+                  <h3 className="text-lg font-semibold border-b pb-2">
+                    Address Information
+                  </h3>
 
                   <FormField
                     control={form.control}
                     name="address1"
                     rules={{
-                      required: 'Address line 1 is required',
-                      maxLength: { value: 256, message: 'Max 256 characters' }
+                      required: "Address line 1 is required",
+                      maxLength: { value: 256, message: "Max 256 characters" },
                     }}
                     render={({ field }) => (
                       <FormItem>
@@ -414,7 +498,9 @@ const NewCompanyPage = () => {
                   <FormField
                     control={form.control}
                     name="address2"
-                    rules={{ maxLength: { value: 256, message: 'Max 256 characters' } }}
+                    rules={{
+                      maxLength: { value: 256, message: "Max 256 characters" },
+                    }}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Address Line 2</FormLabel>
@@ -429,7 +515,9 @@ const NewCompanyPage = () => {
                   <FormField
                     control={form.control}
                     name="postalCode"
-                    rules={{ maxLength: { value: 20, message: 'Max 20 characters' } }}
+                    rules={{
+                      maxLength: { value: 20, message: "Max 20 characters" },
+                    }}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Postal Code</FormLabel>
@@ -444,21 +532,40 @@ const NewCompanyPage = () => {
 
                 {/* Tax Information */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold border-b pb-2">Tax Information</h3>
+                  <h3 className="text-lg font-semibold border-b pb-2">
+                    Tax Information
+                  </h3>
 
                   <div className="grid grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
                       name="gstNumber"
                       rules={{
-                        minLength: { value: 2, message: 'Min 2 characters' },
-                        maxLength: { value: 32, message: 'Max 32 characters' }
+                        required: "GST number is required",
+                        validate: (value) => {
+                          if (!validateGSTNumber(value || "")) {
+                            return "Invalid GST number format. Expected format: 29ABCDE1234F1Z5";
+                          }
+                          return true;
+                        },
+                        maxLength: {
+                          value: 15,
+                          message: "GST number must be 15 characters",
+                        },
                       }}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>GST Number</FormLabel>
+                          <FormLabel>GST Number *</FormLabel>
                           <FormControl>
-                            <Input placeholder="29ABCDE1234F1Z5" {...field} />
+                            <Input
+                              placeholder="29ABCDE1234F1Z5"
+                              {...field}
+                              onChange={(e) => {
+                                const upperValue = e.target.value.toUpperCase();
+                                field.onChange(upperValue);
+                              }}
+                              maxLength={15}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -469,14 +576,31 @@ const NewCompanyPage = () => {
                       control={form.control}
                       name="panNumber"
                       rules={{
-                        minLength: { value: 2, message: 'Min 2 characters' },
-                        maxLength: { value: 32, message: 'Max 32 characters' }
+                        required: "PAN number is required",
+                        validate: (value) => {
+                          if (!validatePANNumber(value || "")) {
+                            return "Invalid PAN number format. Expected format: ABCDE1234F";
+                          }
+                          return true;
+                        },
+                        maxLength: {
+                          value: 10,
+                          message: "PAN number must be 10 characters",
+                        },
                       }}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>PAN Number</FormLabel>
+                          <FormLabel>PAN Number *</FormLabel>
                           <FormControl>
-                            <Input placeholder="ABCDE1234F" {...field} />
+                            <Input
+                              placeholder="ABCDE1234F"
+                              {...field}
+                              onChange={(e) => {
+                                const upperValue = e.target.value.toUpperCase();
+                                field.onChange(upperValue);
+                              }}
+                              maxLength={10}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -488,9 +612,12 @@ const NewCompanyPage = () => {
                 {/* Contact Person (Admin User) */}
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-lg font-semibold border-b pb-2">Contact Person / Company Admin</h3>
+                    <h3 className="text-lg font-semibold border-b pb-2">
+                      Contact Person / Company Admin
+                    </h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      If you provide both email and mobile, a company admin user will be created automatically
+                      If you provide both email and mobile, a company admin user
+                      will be created automatically
                     </p>
                   </div>
 
@@ -498,7 +625,12 @@ const NewCompanyPage = () => {
                     <FormField
                       control={form.control}
                       name="contactPersonFirstName"
-                      rules={{ maxLength: { value: 100, message: 'Max 100 characters' } }}
+                      rules={{
+                        maxLength: {
+                          value: 100,
+                          message: "Max 100 characters",
+                        },
+                      }}
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>First Name</FormLabel>
@@ -513,7 +645,12 @@ const NewCompanyPage = () => {
                     <FormField
                       control={form.control}
                       name="contactPersonLastName"
-                      rules={{ maxLength: { value: 100, message: 'Max 100 characters' } }}
+                      rules={{
+                        maxLength: {
+                          value: 100,
+                          message: "Max 100 characters",
+                        },
+                      }}
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Last Name</FormLabel>
@@ -531,17 +668,25 @@ const NewCompanyPage = () => {
                       control={form.control}
                       name="contactPersonEmail"
                       rules={{
+                        required: "Contact person email is required",
                         pattern: {
                           value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                          message: 'Invalid email address',
+                          message: "Invalid email address",
                         },
-                        maxLength: { value: 256, message: 'Max 256 characters' }
+                        maxLength: {
+                          value: 256,
+                          message: "Max 256 characters",
+                        },
                       }}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email</FormLabel>
+                          <FormLabel>Email *</FormLabel>
                           <FormControl>
-                            <Input type="email" placeholder="john@acme.com" {...field} />
+                            <Input
+                              type="email"
+                              placeholder="john@acme.com"
+                              {...field}
+                            />
                           </FormControl>
                           <FormDescription>
                             Required for creating admin user
@@ -554,7 +699,9 @@ const NewCompanyPage = () => {
                     <FormField
                       control={form.control}
                       name="contactPersonMobile"
-                      rules={{ maxLength: { value: 64, message: 'Max 64 characters' } }}
+                      rules={{
+                        maxLength: { value: 64, message: "Max 64 characters" },
+                      }}
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Mobile</FormLabel>
@@ -573,24 +720,36 @@ const NewCompanyPage = () => {
 
                 {/* Additional Information */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold border-b pb-2">Additional Information</h3>
+                  <h3 className="text-lg font-semibold border-b pb-2">
+                    Additional Information
+                  </h3>
 
                   <FormField
                     control={form.control}
                     name="establishedYear"
                     rules={{
-                      min: { value: 1800, message: 'Year must be after 1800' },
-                      max: { value: new Date().getFullYear(), message: 'Year cannot be in the future' }
+                      required: "Established year is required",
+                      min: { value: 1800, message: "Year must be after 1800" },
+                      max: {
+                        value: new Date().getFullYear(),
+                        message: "Year cannot be in the future",
+                      },
                     }}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Established Year</FormLabel>
+                        <FormLabel>Established Year *</FormLabel>
                         <FormControl>
                           <Input
                             type="number"
                             placeholder="2020"
                             {...field}
-                            onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                            onChange={(e) =>
+                              field.onChange(
+                                e.target.value
+                                  ? parseInt(e.target.value)
+                                  : undefined
+                              )
+                            }
                           />
                         </FormControl>
                         <FormMessage />
@@ -627,12 +786,12 @@ const NewCompanyPage = () => {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => router.push('/dashboard')}
+                    onClick={() => router.push("/dashboard")}
                   >
                     Cancel
                   </Button>
                   <Button type="submit" disabled={loading}>
-                    {loading ? 'Creating...' : 'Create Company'}
+                    {loading ? "Creating..." : "Create Company"}
                   </Button>
                 </div>
               </form>

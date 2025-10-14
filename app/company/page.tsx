@@ -1,13 +1,19 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { fetchCompanyById, selectCompany } from '@/store/slices/companySlice';
-import { fetchCompanyWebsites, selectCompanyWebsite } from '@/store/slices/companyWebsiteSlice';
-import { fetchCompanyDocuments, selectCompanyDocument } from '@/store/slices/companyDocumentSlice';
-import { selectAuth } from '@/store/slices/authSlice';
-import { Button } from '@/components/ui/button';
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { fetchCompanyById, selectCompany } from "@/store/slices/companySlice";
+import {
+  fetchCompanyWebsites,
+  selectCompanyWebsite,
+} from "@/store/slices/companyWebsiteSlice";
+import {
+  fetchCompanyDocuments,
+  selectCompanyDocument,
+} from "@/store/slices/companyDocumentSlice";
+import { selectAuth } from "@/store/slices/authSlice";
+import { Button } from "@/components/ui/button";
 
 const CompanyDetailsPage = () => {
   const router = useRouter();
@@ -21,7 +27,9 @@ const CompanyDetailsPage = () => {
     if (user?.companyId) {
       dispatch(fetchCompanyById(user.companyId));
       dispatch(fetchCompanyWebsites(user.companyId));
-      dispatch(fetchCompanyDocuments({ companyId: user.companyId, page: 1, limit: 20 }));
+      dispatch(
+        fetchCompanyDocuments({ companyId: user.companyId, page: 1, limit: 20 })
+      );
     }
   }, [dispatch, user?.companyId]);
 
@@ -63,7 +71,9 @@ const CompanyDetailsPage = () => {
               {currentCompany.companyLegalName && (
                 <div>
                   <p className="text-sm text-muted-foreground">Legal Name</p>
-                  <p className="font-medium">{currentCompany.companyLegalName}</p>
+                  <p className="font-medium">
+                    {currentCompany.companyLegalName}
+                  </p>
                 </div>
               )}
               {currentCompany.tagline && (
@@ -76,9 +86,9 @@ const CompanyDetailsPage = () => {
                 <p className="text-sm text-muted-foreground">Status</p>
                 <span
                   className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-                    currentCompany.status === 'active'
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800'
+                    currentCompany.status === "active"
+                      ? "bg-green-100 text-green-800"
+                      : "bg-red-100 text-red-800"
                   }`}
                 >
                   {currentCompany.status}
@@ -129,8 +139,12 @@ const CompanyDetailsPage = () => {
           <div className="rounded-lg border bg-card p-6">
             <h2 className="mb-4 text-xl font-semibold">Address Information</h2>
             <div className="space-y-2">
-              {currentCompany.address1 && <p className="font-medium">{currentCompany.address1}</p>}
-              {currentCompany.address2 && <p className="font-medium">{currentCompany.address2}</p>}
+              {currentCompany.address1 && (
+                <p className="font-medium">{currentCompany.address1}</p>
+              )}
+              {currentCompany.address2 && (
+                <p className="font-medium">{currentCompany.address2}</p>
+              )}
               {currentCompany.postalCode && (
                 <p className="text-sm text-muted-foreground">
                   Postal Code: {currentCompany.postalCode}
@@ -163,18 +177,26 @@ const CompanyDetailsPage = () => {
           {/* Additional Information */}
           {(currentCompany.establishedYear || currentCompany.about) && (
             <div className="rounded-lg border bg-card p-6">
-              <h2 className="mb-4 text-xl font-semibold">Additional Information</h2>
+              <h2 className="mb-4 text-xl font-semibold">
+                Additional Information
+              </h2>
               <div className="space-y-4">
                 {currentCompany.establishedYear && (
                   <div>
-                    <p className="text-sm text-muted-foreground">Established Year</p>
-                    <p className="font-medium">{currentCompany.establishedYear}</p>
+                    <p className="text-sm text-muted-foreground">
+                      Established Year
+                    </p>
+                    <p className="font-medium">
+                      {currentCompany.establishedYear}
+                    </p>
                   </div>
                 )}
                 {currentCompany.about && (
                   <div>
                     <p className="text-sm text-muted-foreground">About</p>
-                    <p className="font-medium whitespace-pre-wrap">{currentCompany.about}</p>
+                    <p className="font-medium whitespace-pre-wrap">
+                      {currentCompany.about}
+                    </p>
                   </div>
                 )}
               </div>
@@ -187,7 +209,10 @@ const CompanyDetailsPage = () => {
               <h2 className="mb-4 text-xl font-semibold">Websites</h2>
               <div className="space-y-3">
                 {websites.map((website) => (
-                  <div key={website.id} className="flex items-center justify-between p-3 rounded border">
+                  <div
+                    key={website.id}
+                    className="flex items-center justify-between p-3 rounded border"
+                  >
                     <div>
                       {website.title && (
                         <p className="text-sm font-medium">{website.title}</p>
@@ -213,7 +238,10 @@ const CompanyDetailsPage = () => {
               <h2 className="mb-4 text-xl font-semibold">Documents</h2>
               <div className="space-y-3">
                 {documents.map((doc) => (
-                  <div key={doc.id} className="flex items-center justify-between p-3 rounded border">
+                  <div
+                    key={doc.id}
+                    className="flex items-center justify-between p-3 rounded border"
+                  >
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-medium">{doc.name}</p>
@@ -224,7 +252,9 @@ const CompanyDetailsPage = () => {
                         )}
                       </div>
                       {doc.originalName && (
-                        <p className="text-xs text-muted-foreground">{doc.originalName}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {doc.originalName}
+                        </p>
                       )}
                       {doc.size && (
                         <p className="text-xs text-muted-foreground">
@@ -233,7 +263,7 @@ const CompanyDetailsPage = () => {
                       )}
                     </div>
                     <a
-                      href={doc.url}
+                      href={doc.signedUrl || doc.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-sm text-primary hover:underline"
