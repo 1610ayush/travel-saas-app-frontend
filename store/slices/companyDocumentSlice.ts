@@ -1,6 +1,6 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import type { RootState } from '../store';
-import api from '@/lib/api';
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import type { RootState } from "../store";
+import api from "@/lib/api";
 
 export interface CompanyDocument {
   id: string;
@@ -14,6 +14,9 @@ export interface CompanyDocument {
   verified: boolean;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string | null;
+  deletedBy?: string | null;
+  signedUrl?: string | null;
 }
 
 interface CompanyDocumentState {
@@ -41,78 +44,115 @@ const initialState: CompanyDocumentState = {
 };
 
 export const fetchCompanyDocuments = createAsyncThunk(
-  'companyDocument/fetchAll',
-  async ({ companyId, page = 1, limit = 20 }: { companyId: string; page?: number; limit?: number }, { rejectWithValue }) => {
+  "companyDocument/fetchAll",
+  async (
+    {
+      companyId,
+      page = 1,
+      limit = 20,
+    }: { companyId: string; page?: number; limit?: number },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await api.get(`/companies/${companyId}/documents`, {
-        params: { page, limit, order: 'desc' },
+        params: { page, limit, order: "desc" },
       });
       return response.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch documents"
+      );
     }
-    catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch documents');
-    }
-  },
+  }
 );
 
 export const uploadCompanyDocument = createAsyncThunk(
-  'companyDocument/upload',
-  async ({ companyId, formData }: { companyId: string; formData: FormData }, { rejectWithValue }) => {
+  "companyDocument/upload",
+  async (
+    { companyId, formData }: { companyId: string; formData: FormData },
+    { rejectWithValue }
+  ) => {
     try {
-      const response = await api.post(`/companies/${companyId}/documents`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const response = await api.post(
+        `/companies/${companyId}/documents`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
       return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to upload document"
+      );
     }
-    catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to upload document');
-    }
-  },
+  }
 );
 
 export const updateCompanyDocument = createAsyncThunk(
-  'companyDocument/update',
-  async ({ companyId, id, data }: { companyId: string; id: string; data: { name?: string; url?: string } }, { rejectWithValue }) => {
+  "companyDocument/update",
+  async (
+    {
+      companyId,
+      id,
+      data,
+    }: { companyId: string; id: string; data: { name?: string; url?: string } },
+    { rejectWithValue }
+  ) => {
     try {
-      const response = await api.put(`/companies/${companyId}/documents/${id}`, data);
+      const response = await api.put(
+        `/companies/${companyId}/documents/${id}`,
+        data
+      );
       return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to update document"
+      );
     }
-    catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update document');
-    }
-  },
+  }
 );
 
 export const deleteCompanyDocument = createAsyncThunk(
-  'companyDocument/delete',
-  async ({ companyId, id }: { companyId: string; id: string }, { rejectWithValue }) => {
+  "companyDocument/delete",
+  async (
+    { companyId, id }: { companyId: string; id: string },
+    { rejectWithValue }
+  ) => {
     try {
       await api.delete(`/companies/${companyId}/documents/${id}`);
       return id;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to delete document"
+      );
     }
-    catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to delete document');
-    }
-  },
+  }
 );
 
 export const verifyCompanyDocument = createAsyncThunk(
-  'companyDocument/verify',
-  async ({ companyId, id }: { companyId: string; id: string }, { rejectWithValue }) => {
+  "companyDocument/verify",
+  async (
+    { companyId, id }: { companyId: string; id: string },
+    { rejectWithValue }
+  ) => {
     try {
-      const response = await api.post(`/companies/${companyId}/documents/${id}/verify`);
+      const response = await api.post(
+        `/companies/${companyId}/documents/${id}/verify`
+      );
       return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to verify document"
+      );
     }
-    catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to verify document');
-    }
-  },
+  }
 );
 
 const companyDocumentSlice = createSlice({
-  name: 'companyDocument',
+  name: "companyDocument",
   initialState,
   reducers: {
     clearError: (state) => {
@@ -128,12 +168,17 @@ const companyDocumentSlice = createSlice({
       .addCase(fetchCompanyDocuments.fulfilled, (state, action) => {
         state.loading = false;
         const responseData = action.payload?.data;
-        state.documents = Array.isArray(responseData) ? responseData : [];
-        state.pagination = action.payload?.meta || {
-          page: 1,
-          limit: 20,
-          total: 0,
-          totalPages: 0,
+        // The documents are in responseData.items, not responseData directly
+        state.documents = Array.isArray(responseData?.items)
+          ? responseData.items
+          : [];
+        state.pagination = {
+          page: responseData?.page || 1,
+          limit: responseData?.limit || 20,
+          total: responseData?.total || 0,
+          totalPages: Math.ceil(
+            (responseData?.total || 0) / (responseData?.limit || 20)
+          ),
         };
       })
       .addCase(fetchCompanyDocuments.rejected, (state, action) => {
@@ -145,16 +190,22 @@ const companyDocumentSlice = createSlice({
         state.documents.unshift(action.payload);
       })
       .addCase(updateCompanyDocument.fulfilled, (state, action) => {
-        const index = state.documents.findIndex(d => d.id === action.payload.id);
+        const index = state.documents.findIndex(
+          (d) => d.id === action.payload.id
+        );
         if (index !== -1) {
           state.documents[index] = action.payload;
         }
       })
       .addCase(deleteCompanyDocument.fulfilled, (state, action) => {
-        state.documents = state.documents.filter(d => d.id !== action.payload);
+        state.documents = state.documents.filter(
+          (d) => d.id !== action.payload
+        );
       })
       .addCase(verifyCompanyDocument.fulfilled, (state, action) => {
-        const index = state.documents.findIndex(d => d.id === action.payload.id);
+        const index = state.documents.findIndex(
+          (d) => d.id === action.payload.id
+        );
         if (index !== -1) {
           state.documents[index] = action.payload;
         }
@@ -163,5 +214,6 @@ const companyDocumentSlice = createSlice({
 });
 
 export const { clearError } = companyDocumentSlice.actions;
-export const selectCompanyDocument = (state: RootState) => state.companyDocument;
+export const selectCompanyDocument = (state: RootState) =>
+  state.companyDocument;
 export default companyDocumentSlice.reducer;

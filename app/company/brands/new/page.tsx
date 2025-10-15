@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { createBrand, selectBrand } from '@/store/slices/brandSlice';
-import { selectAuth } from '@/store/slices/authSlice';
-import { Button } from '@/components/ui/button';
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { createBrand, selectBrand } from "@/store/slices/brandSlice";
+import { selectAuth } from "@/store/slices/authSlice";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -14,8 +14,23 @@ import {
   FormLabel,
   FormMessage,
   FormDescription,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+
+// Validation functions for GST and PAN
+const validateGSTNumber = (gstNumber: string): boolean => {
+  if (!gstNumber) return false; // Required field
+
+  // Check length: GST number should be exactly 15 characters
+  return gstNumber.length > 10;
+};
+
+const validatePANNumber = (panNumber: string): boolean => {
+  if (!panNumber) return false; // Required field
+
+  // Check length: PAN number should be exactly 10 characters
+  return panNumber.length === 10;
+};
 
 interface BrandFormValues {
   companyCode: string;
@@ -45,39 +60,41 @@ const NewBrandPage = () => {
 
   const form = useForm<BrandFormValues>({
     defaultValues: {
-      companyCode: '',
-      companyName: '',
-      address1: '',
-      companyLegalName: '',
-      tagline: '',
-      websiteUrl: '',
-      email: '',
-      mobile: '',
-      landline: '',
-      address2: '',
-      postalCode: '',
-      gstNumber: '',
-      panNumber: '',
-      establishedYear: '' as any,
-      about: '',
-      brandSpecialization: '',
-      brandType: '',
+      companyCode: "",
+      companyName: "",
+      address1: "",
+      companyLegalName: "",
+      tagline: "",
+      websiteUrl: "",
+      email: "",
+      mobile: "",
+      landline: "",
+      address2: "",
+      postalCode: "",
+      gstNumber: "",
+      panNumber: "",
+      establishedYear: "" as any,
+      about: "",
+      brandSpecialization: "",
+      brandType: "",
     },
   });
 
   const onSubmit = async (data: BrandFormValues) => {
     if (!user?.companyId) return;
 
-    const result = await dispatch(createBrand({
-      companyId: user.companyId,
-      data: {
-        ...data,
-        isBrand: true, // Always true for brands
-      }
-    }));
+    const result = await dispatch(
+      createBrand({
+        companyId: user.companyId,
+        data: {
+          ...data,
+          isBrand: true, // Always true for brands
+        },
+      })
+    );
 
     if (createBrand.fulfilled.match(result)) {
-      router.push('/company/brands');
+      router.push("/company/brands");
     }
   };
 
@@ -85,7 +102,10 @@ const NewBrandPage = () => {
     <div className="min-h-screen p-8">
       <div className="mx-auto max-w-4xl">
         <div className="mb-8">
-          <Button variant="ghost" onClick={() => router.push('/company/brands')}>
+          <Button
+            variant="ghost"
+            onClick={() => router.push("/company/brands")}
+          >
             ← Back to Brands
           </Button>
           <h1 className="mt-4 text-3xl font-bold">Create New Brand</h1>
@@ -97,18 +117,19 @@ const NewBrandPage = () => {
         <div className="rounded-lg border bg-card p-6">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-
               {/* Basic Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold border-b pb-2">Basic Information</h3>
+                <h3 className="text-lg font-semibold border-b pb-2">
+                  Basic Information
+                </h3>
 
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="companyName"
                     rules={{
-                      required: 'Brand name is required',
-                      maxLength: { value: 256, message: 'Max 256 characters' }
+                      required: "Brand name is required",
+                      maxLength: { value: 256, message: "Max 256 characters" },
                     }}
                     render={({ field }) => (
                       <FormItem>
@@ -125,8 +146,8 @@ const NewBrandPage = () => {
                     control={form.control}
                     name="companyCode"
                     rules={{
-                      required: 'Brand code is required',
-                      maxLength: { value: 64, message: 'Max 64 characters' }
+                      required: "Brand code is required",
+                      maxLength: { value: 64, message: "Max 64 characters" },
                     }}
                     render={({ field }) => (
                       <FormItem>
@@ -143,12 +164,17 @@ const NewBrandPage = () => {
                 <FormField
                   control={form.control}
                   name="companyLegalName"
-                  rules={{ maxLength: { value: 256, message: 'Max 256 characters' } }}
+                  rules={{
+                    maxLength: { value: 256, message: "Max 256 characters" },
+                  }}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Legal Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Acme Travel Plus Pvt Ltd" {...field} />
+                        <Input
+                          placeholder="Acme Travel Plus Pvt Ltd"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -158,12 +184,17 @@ const NewBrandPage = () => {
                 <FormField
                   control={form.control}
                   name="tagline"
-                  rules={{ maxLength: { value: 256, message: 'Max 256 characters' } }}
+                  rules={{
+                    maxLength: { value: 256, message: "Max 256 characters" },
+                  }}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Tagline</FormLabel>
                       <FormControl>
-                        <Input placeholder="Premium travel experiences" {...field} />
+                        <Input
+                          placeholder="Premium travel experiences"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -173,18 +204,25 @@ const NewBrandPage = () => {
 
               {/* Brand Specific Fields */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold border-b pb-2">Brand Details</h3>
+                <h3 className="text-lg font-semibold border-b pb-2">
+                  Brand Details
+                </h3>
 
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="brandType"
-                    rules={{ maxLength: { value: 64, message: 'Max 64 characters' } }}
+                    rules={{
+                      maxLength: { value: 64, message: "Max 64 characters" },
+                    }}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Brand Type</FormLabel>
                         <FormControl>
-                          <Input placeholder="Luxury, Budget, etc." {...field} />
+                          <Input
+                            placeholder="Luxury, Budget, etc."
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -198,7 +236,10 @@ const NewBrandPage = () => {
                       <FormItem>
                         <FormLabel>Specialization</FormLabel>
                         <FormControl>
-                          <Input placeholder="International Tours, Corporate Travel, etc." {...field} />
+                          <Input
+                            placeholder="International Tours, Corporate Travel, etc."
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -209,7 +250,9 @@ const NewBrandPage = () => {
 
               {/* Contact Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold border-b pb-2">Contact Information</h3>
+                <h3 className="text-lg font-semibold border-b pb-2">
+                  Contact Information
+                </h3>
 
                 <div className="grid grid-cols-3 gap-4">
                   <FormField
@@ -218,15 +261,19 @@ const NewBrandPage = () => {
                     rules={{
                       pattern: {
                         value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Invalid email address',
+                        message: "Invalid email address",
                       },
-                      maxLength: { value: 256, message: 'Max 256 characters' }
+                      maxLength: { value: 256, message: "Max 256 characters" },
                     }}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Email</FormLabel>
                         <FormControl>
-                          <Input type="email" placeholder="info@brand.com" {...field} />
+                          <Input
+                            type="email"
+                            placeholder="info@brand.com"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -236,7 +283,9 @@ const NewBrandPage = () => {
                   <FormField
                     control={form.control}
                     name="mobile"
-                    rules={{ maxLength: { value: 64, message: 'Max 64 characters' } }}
+                    rules={{
+                      maxLength: { value: 64, message: "Max 64 characters" },
+                    }}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Mobile</FormLabel>
@@ -251,7 +300,9 @@ const NewBrandPage = () => {
                   <FormField
                     control={form.control}
                     name="landline"
-                    rules={{ maxLength: { value: 64, message: 'Max 64 characters' } }}
+                    rules={{
+                      maxLength: { value: 64, message: "Max 64 characters" },
+                    }}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Landline</FormLabel>
@@ -270,9 +321,10 @@ const NewBrandPage = () => {
                   rules={{
                     pattern: {
                       value: /^https?:\/\/.+/,
-                      message: 'Must be a valid URL (starting with http:// or https://)',
+                      message:
+                        "Must be a valid URL (starting with http:// or https://)",
                     },
-                    maxLength: { value: 512, message: 'Max 512 characters' }
+                    maxLength: { value: 512, message: "Max 512 characters" },
                   }}
                   render={({ field }) => (
                     <FormItem>
@@ -288,14 +340,16 @@ const NewBrandPage = () => {
 
               {/* Address Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold border-b pb-2">Address Information</h3>
+                <h3 className="text-lg font-semibold border-b pb-2">
+                  Address Information
+                </h3>
 
                 <FormField
                   control={form.control}
                   name="address1"
                   rules={{
-                    required: 'Address line 1 is required',
-                    maxLength: { value: 256, message: 'Max 256 characters' }
+                    required: "Address line 1 is required",
+                    maxLength: { value: 256, message: "Max 256 characters" },
                   }}
                   render={({ field }) => (
                     <FormItem>
@@ -311,7 +365,9 @@ const NewBrandPage = () => {
                 <FormField
                   control={form.control}
                   name="address2"
-                  rules={{ maxLength: { value: 256, message: 'Max 256 characters' } }}
+                  rules={{
+                    maxLength: { value: 256, message: "Max 256 characters" },
+                  }}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Address Line 2</FormLabel>
@@ -326,7 +382,9 @@ const NewBrandPage = () => {
                 <FormField
                   control={form.control}
                   name="postalCode"
-                  rules={{ maxLength: { value: 20, message: 'Max 20 characters' } }}
+                  rules={{
+                    maxLength: { value: 20, message: "Max 20 characters" },
+                  }}
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Postal Code</FormLabel>
@@ -341,21 +399,40 @@ const NewBrandPage = () => {
 
               {/* Tax Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold border-b pb-2">Tax Information</h3>
+                <h3 className="text-lg font-semibold border-b pb-2">
+                  Tax Information
+                </h3>
 
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="gstNumber"
                     rules={{
-                      minLength: { value: 2, message: 'Min 2 characters' },
-                      maxLength: { value: 32, message: 'Max 32 characters' }
+                      required: "GST number is required",
+                      validate: (value) => {
+                        if (!validateGSTNumber(value || "")) {
+                          return "Invalid GST number format. Expected format: 29ABCDE1234F1Z5";
+                        }
+                        return true;
+                      },
+                      maxLength: {
+                        value: 15,
+                        message: "GST number must be 15 characters",
+                      },
                     }}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>GST Number</FormLabel>
+                        <FormLabel>GST Number *</FormLabel>
                         <FormControl>
-                          <Input placeholder="29ABCDE1234F1Z5" {...field} />
+                          <Input
+                            placeholder="29ABCDE1234F1Z5"
+                            {...field}
+                            onChange={(e) => {
+                              const upperValue = e.target.value.toUpperCase();
+                              field.onChange(upperValue);
+                            }}
+                            maxLength={15}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -366,14 +443,31 @@ const NewBrandPage = () => {
                     control={form.control}
                     name="panNumber"
                     rules={{
-                      minLength: { value: 2, message: 'Min 2 characters' },
-                      maxLength: { value: 32, message: 'Max 32 characters' }
+                      required: "PAN number is required",
+                      validate: (value) => {
+                        if (!validatePANNumber(value || "")) {
+                          return "Invalid PAN number format. Expected format: ABCDE1234F";
+                        }
+                        return true;
+                      },
+                      maxLength: {
+                        value: 10,
+                        message: "PAN number must be 10 characters",
+                      },
                     }}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>PAN Number</FormLabel>
+                        <FormLabel>PAN Number *</FormLabel>
                         <FormControl>
-                          <Input placeholder="ABCDE1234F" {...field} />
+                          <Input
+                            placeholder="ABCDE1234F"
+                            {...field}
+                            onChange={(e) => {
+                              const upperValue = e.target.value.toUpperCase();
+                              field.onChange(upperValue);
+                            }}
+                            maxLength={10}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -384,24 +478,36 @@ const NewBrandPage = () => {
 
               {/* Additional Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold border-b pb-2">Additional Information</h3>
+                <h3 className="text-lg font-semibold border-b pb-2">
+                  Additional Information
+                </h3>
 
                 <FormField
                   control={form.control}
                   name="establishedYear"
                   rules={{
-                    min: { value: 1800, message: 'Year must be after 1800' },
-                    max: { value: new Date().getFullYear(), message: 'Year cannot be in the future' }
+                    required: "Established year is required",
+                    min: { value: 1800, message: "Year must be after 1800" },
+                    max: {
+                      value: new Date().getFullYear(),
+                      message: "Year cannot be in the future",
+                    },
                   }}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Established Year</FormLabel>
+                      <FormLabel>Established Year *</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           placeholder="2020"
                           {...field}
-                          onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                          onChange={(e) =>
+                            field.onChange(
+                              e.target.value
+                                ? parseInt(e.target.value)
+                                : undefined
+                            )
+                          }
                         />
                       </FormControl>
                       <FormMessage />
@@ -438,12 +544,12 @@ const NewBrandPage = () => {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => router.push('/company/brands')}
+                  onClick={() => router.push("/company/brands")}
                 >
                   Cancel
                 </Button>
                 <Button type="submit" disabled={loading}>
-                  {loading ? 'Creating...' : 'Create Brand'}
+                  {loading ? "Creating..." : "Create Brand"}
                 </Button>
               </div>
             </form>

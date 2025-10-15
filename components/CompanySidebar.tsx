@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { logout, selectAuth } from '@/store/slices/authSlice';
-import { Button } from '@/components/ui/button';
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { logout, selectAuth } from "@/store/slices/authSlice";
+import { Button } from "@/components/ui/button";
 
 export function CompanySidebar() {
   const pathname = usePathname();
@@ -14,13 +14,14 @@ export function CompanySidebar() {
 
   const handleLogout = async () => {
     await dispatch(logout());
-    router.push('/sign-in');
+    router.push("/sign-in");
   };
 
   const navItems = [
-    { href: '/company', label: 'Company Details', icon: '🏢', exact: true },
-    { href: '/company/brands', label: 'Brands', icon: '🏷️', exact: false },
-    { href: '/company/users', label: 'Users', icon: '👥', exact: false },
+    { href: "/company", label: "Company Details", icon: "🏢", exact: true },
+    { href: "/company/brands", label: "Brands", icon: "🏷️", exact: false },
+    { href: "/company/users", label: "Users", icon: "👥", exact: false },
+    { href: "/company/profile", label: "Profile", icon: "👤", exact: true },
   ];
 
   return (
@@ -44,8 +45,8 @@ export function CompanySidebar() {
               href={item.href}
               className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
                 isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
               }`}
             >
               <span>{item.icon}</span>

@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/button';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -11,10 +11,12 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { clearError, login, selectAuth } from '@/store/slices/authSlice';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { clearError, login, selectAuth } from "@/store/slices/authSlice";
+import ForgotPasswordModal from "@/components/ForgotPasswordModal";
+import ResetPasswordModal from "@/components/ResetPasswordModal";
 
 interface SignInFormValues {
   email: string;
@@ -25,11 +27,14 @@ const SignInPage = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { isAuthenticated, loading, error, user } = useAppSelector(selectAuth);
+  const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
+  const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
+  const [resetRequestId, setResetRequestId] = useState("");
 
   const form = useForm<SignInFormValues>({
     defaultValues: {
-      email: '',
-      password: '',
+      email: "",
+      password: "",
     },
   });
 
@@ -39,6 +44,12 @@ const SignInPage = () => {
     };
   }, [dispatch]);
 
+  // Debug modal state changes
+  useEffect(() => {}, [isForgotPasswordOpen, isResetPasswordOpen]);
+
+  // Debug resetRequestId changes
+  useEffect(() => {}, [resetRequestId]);
+
   const onSubmit = async (data: SignInFormValues) => {
     const result = await dispatch(login(data));
     if (login.fulfilled.match(result)) {
@@ -46,13 +57,25 @@ const SignInPage = () => {
 
       // Redirect based on user role
       if (user.isSystemAdmin) {
-        router.replace('/dashboard');
+        router.replace("/dashboard");
       } else if (user.isCompanyAdmin) {
-        router.replace('/company');
+        router.replace("/company");
       } else {
-        router.replace('/company');
+        router.replace("/company");
       }
     }
+  };
+
+  const handleForgotPasswordSuccess = (requestId: string) => {
+    setResetRequestId(requestId);
+    setIsForgotPasswordOpen(false);
+    setIsResetPasswordOpen(true);
+  };
+
+  const handleResetPasswordSuccess = () => {
+    setIsResetPasswordOpen(false);
+    setResetRequestId("");
+    // Optionally show a success message or redirect
   };
 
   return (
@@ -71,10 +94,10 @@ const SignInPage = () => {
               control={form.control}
               name="email"
               rules={{
-                required: 'Email is required',
+                required: "Email is required",
                 pattern: {
                   value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                  message: 'Invalid email address',
+                  message: "Invalid email address",
                 },
               }}
               render={({ field }) => (
@@ -96,7 +119,7 @@ const SignInPage = () => {
               control={form.control}
               name="password"
               rules={{
-                required: 'Password is required',
+                required: "Password is required",
               }}
               render={({ field }) => (
                 <FormItem>
@@ -116,11 +139,47 @@ const SignInPage = () => {
             )}
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? "Signing in..." : "Sign In"}
             </Button>
+
+            <div className="text-center space-y-2">
+              <button
+                type="button"
+                onClick={() => setIsForgotPasswordOpen(true)}
+                className="text-sm text-primary hover:underline focus:outline-none focus:underline"
+              >
+                Forgot Password?
+              </button>
+              {/* Temporary debug button */}
+              {/* <div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetRequestId("test-request-id");
+                    setIsResetPasswordOpen(true);
+                  }}
+                  className="text-xs text-gray-500 hover:underline"
+                >
+                  [DEBUG] Open Reset Modal
+                </button>
+              </div> */}
+            </div>
           </form>
         </Form>
       </div>
+
+      <ForgotPasswordModal
+        isOpen={isForgotPasswordOpen}
+        onClose={() => setIsForgotPasswordOpen(false)}
+        onSuccess={handleForgotPasswordSuccess}
+      />
+
+      <ResetPasswordModal
+        isOpen={isResetPasswordOpen}
+        onClose={() => setIsResetPasswordOpen(false)}
+        requestId={resetRequestId}
+        onSuccess={handleResetPasswordSuccess}
+      />
     </div>
   );
 };
