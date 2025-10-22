@@ -112,13 +112,23 @@ const brandSlice = createSlice({
       })
       .addCase(fetchBrands.fulfilled, (state, action) => {
         state.loading = false;
+        // Handle both response formats: {data: {items: []}} and {data: []}
         const responseData = action.payload?.data;
-        state.brands = Array.isArray(responseData) ? responseData : [];
-        state.pagination = action.payload?.meta || {
-          page: 1,
-          limit: 20,
-          total: 0,
-          totalPages: 0,
+        if (Array.isArray(responseData)) {
+          state.brands = responseData;
+        } else if (Array.isArray(responseData?.items)) {
+          state.brands = responseData.items;
+        } else {
+          state.brands = [];
+        }
+
+        // Handle pagination from either location
+        const paginationData = action.payload?.pagination || action.payload?.meta;
+        state.pagination = {
+          page: paginationData?.page || 1,
+          limit: paginationData?.limit || 20,
+          total: paginationData?.total || 0,
+          totalPages: paginationData?.totalPages || Math.ceil((paginationData?.total || 0) / (paginationData?.limit || 20)),
         };
       })
       .addCase(fetchBrands.rejected, (state, action) => {

@@ -73,8 +73,24 @@ const userSlice = createSlice({
       })
       .addCase(fetchUsers.fulfilled, (state, action) => {
         state.loading = false;
-        state.users = action.payload.data;
-        state.pagination = action.payload.meta;
+        // Handle both response formats: {data: {items: []}} and {data: []}
+        const responseData = action.payload?.data;
+        if (Array.isArray(responseData)) {
+          state.users = responseData;
+        } else if (Array.isArray(responseData?.items)) {
+          state.users = responseData.items;
+        } else {
+          state.users = [];
+        }
+
+        // Handle pagination from either location
+        const paginationData = action.payload?.pagination || action.payload?.meta;
+        state.pagination = {
+          page: paginationData?.page || 1,
+          limit: paginationData?.limit || 20,
+          total: paginationData?.total || 0,
+          totalPages: paginationData?.totalPages || Math.ceil((paginationData?.total || 0) / (paginationData?.limit || 20)),
+        };
       })
       .addCase(fetchUsers.rejected, (state, action) => {
         state.loading = false;

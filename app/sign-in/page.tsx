@@ -57,11 +57,11 @@ const SignInPage = () => {
 
       // Redirect based on user role
       if (user.isSystemAdmin) {
-        router.replace("/dashboard");
+        router.replace('/admin/companies');
       } else if (user.isCompanyAdmin) {
         router.replace("/company");
       } else {
-        router.replace("/company");
+        router.replace("/user/profile");
       }
     }
   };
