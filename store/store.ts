@@ -7,6 +7,13 @@ import brandReducer from './slices/brandSlice';
 import userReducer from './slices/userSlice';
 import companyWebsiteReducer from './slices/companyWebsiteSlice';
 import companyDocumentReducer from './slices/companyDocumentSlice';
+import vehicleTypeReducer from './slices/vehicleTypeSlice';
+import supplyConfigReducer from './slices/supplyConfigSlice';
+import transportVehicleReducer from './slices/transportVehicleSlice';
+import transportDriverReducer from './slices/transportDriverSlice';
+import transportPricingReducer from './slices/transportPricingSlice';
+import inventoryAvailabilityReducer from './slices/inventoryAvailabilitySlice';
+import driverAvailabilityReducer from './slices/driverAvailabilitySlice';
 
 const persistConfig = {
   key: 'root',
@@ -21,6 +28,13 @@ const rootReducer = combineReducers({
   user: userReducer,
   companyWebsite: companyWebsiteReducer,
   companyDocument: companyDocumentReducer,
+  vehicleType: vehicleTypeReducer,
+  supplyConfig: supplyConfigReducer,
+  transportVehicle: transportVehicleReducer,
+  transportDriver: transportDriverReducer,
+  transportPricing: transportPricingReducer,
+  inventoryAvailability: inventoryAvailabilityReducer,
+  driverAvailability: driverAvailabilityReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
