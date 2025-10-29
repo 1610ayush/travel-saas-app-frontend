@@ -20,6 +20,7 @@ export function CompanySidebar() {
   const navItems = [
     { href: "/company", label: "Company Details", icon: "🏢", exact: true },
     { href: "/company/brands", label: "Brands", icon: "🏷️", exact: false },
+    { href: "/company/suppliers", label: "Suppliers", icon: "📦", exact: false },
     { href: "/company/users", label: "Users", icon: "👥", exact: false },
     { href: "/company/profile", label: "Profile", icon: "👤", exact: true },
   ];

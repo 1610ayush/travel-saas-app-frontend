@@ -22,6 +22,8 @@ export interface Company {
   about?: string;
   status: string;
   isBrand: boolean;
+  companyType?: string | null;
+  parentCompanyId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -76,6 +78,19 @@ export const fetchCompanyById = createAsyncThunk(
     }
     catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch company');
+    }
+  },
+);
+
+export const fetchSuppliers = createAsyncThunk(
+  'company/fetchSuppliers',
+  async (companyId: string, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`/companies/${companyId}/suppliers`);
+      return response.data;
+    }
+    catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch suppliers');
     }
   },
 );
@@ -169,8 +184,38 @@ const companySlice = createSlice({
         state.loading = false;
         state.error = action.payload as string;
       })
+      .addCase(fetchSuppliers.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchSuppliers.fulfilled, (state, action) => {
+        state.loading = false;
+        const responseData = action.payload?.data;
+        if (Array.isArray(responseData)) {
+          state.companies = responseData;
+        } else if (Array.isArray(responseData?.items)) {
+          state.companies = responseData.items;
+        } else {
+          state.companies = [];
+        }
+        const paginationData = action.payload?.pagination || action.payload?.meta;
+        state.pagination = {
+          page: paginationData?.page || 1,
+          limit: paginationData?.limit || 20,
+          total: paginationData?.total || 0,
+          totalPages: paginationData?.totalPages || Math.ceil((paginationData?.total || 0) / (paginationData?.limit || 20)),
+        };
+      })
+      .addCase(fetchSuppliers.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+        state.companies = [];
+      })
       .addCase(createCompany.fulfilled, (state, action) => {
-        state.companies.unshift(action.payload);
+        // Only add to state if payload is valid
+        if (action.payload && action.payload.id) {
+          state.companies.unshift(action.payload);
+        }
       })
       .addCase(updateCompany.fulfilled, (state, action) => {
         const index = state.companies.findIndex(c => c.id === action.payload.id);

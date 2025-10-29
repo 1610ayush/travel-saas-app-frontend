@@ -20,6 +20,8 @@ export function AdminSidebar() {
   const navItems = [
     { href: '/admin/companies', label: 'Companies', icon: '🏢', exact: false },
     { href: '/admin/brands', label: 'Brands', icon: '🏷️', exact: false },
+    { href: '/admin/suppliers', label: 'Suppliers', icon: '📦', exact: false },
+    { href: '/admin/vehicle-types', label: 'Vehicle Types', icon: '🚗', exact: false },
     { href: '/admin/users', label: 'Users', icon: '👥', exact: false },
   ];
 

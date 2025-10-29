@@ -20,8 +20,8 @@ const AdminCompaniesPage = () => {
   const { companies, loading, pagination } = useAppSelector(selectCompany);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Filter only companies (not brands)
-  const companiesList = companies.filter(c => !c.isBrand);
+  // Filter only companies (not brands and not suppliers)
+  const companiesList = companies.filter(c => !c.isBrand && c.companyType !== 'supplier');
 
   useEffect(() => {
     dispatch(fetchCompanies({ page: currentPage, limit: 20 }));
@@ -44,6 +44,9 @@ const AdminCompaniesPage = () => {
               Manage all companies in the system
             </p>
           </div>
+          <Button onClick={() => router.push('/admin/companies/new')}>
+            Add Company
+          </Button>
         </div>
 
         <div className="rounded-lg border bg-card p-6">
