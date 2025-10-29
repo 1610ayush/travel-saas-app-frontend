@@ -1,10 +1,10 @@
 'use client';
 
+import { use } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { createSupplyConfig, selectSupplyConfig } from '@/store/slices/supplyConfigSlice';
-import { selectAuth } from '@/store/slices/authSlice';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -44,13 +44,12 @@ interface SupplyConfigFormValues {
   settings?: string;  // JSON string
 }
 
-const NewSupplyConfigPage = () => {
+const NewSupplyConfigPage = ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id: supplierId } = use(params);
   const router = useRouter();
   const dispatch = useAppDispatch();
-  
-  const { loading, error } = useAppSelector(selectSupplyConfig);
 
-  
+  const { loading, error } = useAppSelector(selectSupplyConfig);
 
   const form = useForm<SupplyConfigFormValues>({
     defaultValues: {
@@ -74,11 +73,6 @@ const NewSupplyConfigPage = () => {
   });
 
   const onSubmit = async (data: SupplyConfigFormValues) => {
-    if (!companyId) {
-      alert('No company ID found. Please ensure you are logged in.');
-      return;
-    }
-
     // Parse JSON strings
     let apiCredentials;
     let apiConfig;
@@ -96,11 +90,11 @@ const NewSupplyConfigPage = () => {
         settings = JSON.parse(data.settings);
       }
 
-      // Build apiConfig object if any field is provided
-      if (data.apiConfigMethod || data.apiConfigUrl) {
+      // Build apiConfig object only if method and url are provided
+      if (data.apiConfigMethod && data.apiConfigUrl) {
         apiConfig = {
           method: data.apiConfigMethod,
-          url: data.apiConfigUrl || '',
+          url: data.apiConfigUrl,
           headers: data.apiConfigHeaders ? JSON.parse(data.apiConfigHeaders) : undefined,
           timeout: data.apiConfigTimeout,
         };
@@ -112,7 +106,7 @@ const NewSupplyConfigPage = () => {
 
     const result = await dispatch(
       createSupplyConfig({
-        companyId,
+        companyId: supplierId,
         supplyType: data.supplyType,
         sourceType: data.sourceType,
         apiProvider: data.apiProvider,
@@ -130,19 +124,9 @@ const NewSupplyConfigPage = () => {
     );
 
     if (createSupplyConfig.fulfilled.match(result)) {
-      router.push('/company/suppliers/${supplierId}/supply-configs');
+      router.push(`/company/suppliers/${supplierId}/supply-configs`);
     }
   };
-
-  if (!companyId) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center">
-          <p className="text-destructive">No company associated with your account</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen p-8">
@@ -150,7 +134,7 @@ const NewSupplyConfigPage = () => {
         <div className="mb-8">
           <Button
             variant="ghost"
-            onClick={() => router.push('/company/suppliers/${supplierId}/supply-configs')}
+            onClick={() => router.push(`/company/suppliers/${supplierId}/supply-configs`)}
           >
             ← Back to Supply Configs
           </Button>

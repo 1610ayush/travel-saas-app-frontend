@@ -118,11 +118,9 @@ const InventoryCalendarPage = ({ params }: { params: Promise<{ id: string }> }) 
                 Manage vehicle availability schedules
               </p>
             </div>
-            {selectedVehicleId && (
-              <Button onClick={() => router.push(`/admin/suppliers/${supplierId}/inventory-calendar/new?vehicleId=${selectedVehicleId}`)}>
-                Add Availability
-              </Button>
-            )}
+            <Button onClick={() => router.push(`/admin/suppliers/${supplierId}/inventory-calendar/new`)}>
+              Add Availability
+            </Button>
           </div>
         </div>
 

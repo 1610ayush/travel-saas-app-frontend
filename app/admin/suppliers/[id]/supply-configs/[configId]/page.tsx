@@ -116,11 +116,11 @@ const EditSupplyConfigPage = ({ params }: { params: Promise<{ id: string; config
         settings = JSON.parse(data.settings);
       }
 
-      // Build apiConfig object if any field is provided
-      if (data.apiConfigMethod || data.apiConfigUrl) {
+      // Build apiConfig object only if method and url are provided
+      if (data.apiConfigMethod && data.apiConfigUrl) {
         apiConfig = {
           method: data.apiConfigMethod,
-          url: data.apiConfigUrl || '',
+          url: data.apiConfigUrl,
           headers: data.apiConfigHeaders ? JSON.parse(data.apiConfigHeaders) : undefined,
           timeout: data.apiConfigTimeout,
         };

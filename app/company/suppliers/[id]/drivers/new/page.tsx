@@ -87,34 +87,34 @@ const NewDriverPage = ({ params }: { params: Promise<{ id: string }> }) => {
   const onSubmit = async (data: DriverFormValues) => {
     const languagesArray = data.languagesSpoken
       ? data.languagesSpoken.split(',').map(lang => lang.trim()).filter(Boolean)
-      : null;
+      : undefined;
 
-    // Explicitly construct payload, converting undefined to null
+    // Explicitly construct payload, converting null to undefined for TypeScript compatibility
     const payload = {
       companyId: supplierId,
       fullName: data.fullName,
       phoneCountryCode: data.phoneCountryCode,
       phone: data.phone,
-      alternatePhone: data.alternatePhone || null,
-      email: data.email || null,
-      photoUrl: data.photoUrl || null,
+      alternatePhone: data.alternatePhone || undefined,
+      email: data.email || undefined,
+      photoUrl: data.photoUrl || undefined,
       licenseNumber: data.licenseNumber,
-      licenseType: data.licenseType || null,
-      licenseIssueDate: data.licenseIssueDate || null,
-      licenseExpiryDate: data.licenseExpiryDate || null,
-      licenseImageUrl: data.licenseImageUrl || null,
-      baseCityId: data.baseCityId ?? null,
+      licenseType: data.licenseType || undefined,
+      licenseIssueDate: data.licenseIssueDate || undefined,
+      licenseExpiryDate: data.licenseExpiryDate || undefined,
+      licenseImageUrl: data.licenseImageUrl || undefined,
+      baseCityId: data.baseCityId ?? undefined,
       languagesSpoken: languagesArray,
-      experienceYears: data.experienceYears ?? null,
-      dateOfBirth: data.dateOfBirth || null,
-      address: data.address || null,
-      emergencyContactName: data.emergencyContactName || null,
-      emergencyContactPhone: data.emergencyContactPhone || null,
-      rating: data.rating ?? null,
-      totalTripsCompleted: data.totalTripsCompleted ?? null,
-      totalDistanceCoveredKm: data.totalDistanceCoveredKm ?? null,
+      experienceYears: data.experienceYears ?? undefined,
+      dateOfBirth: data.dateOfBirth || undefined,
+      address: data.address || undefined,
+      emergencyContactName: data.emergencyContactName || undefined,
+      emergencyContactPhone: data.emergencyContactPhone || undefined,
+      rating: data.rating ?? undefined,
+      totalTripsCompleted: data.totalTripsCompleted ?? undefined,
+      totalDistanceCoveredKm: data.totalDistanceCoveredKm ?? undefined,
       employmentStatus: data.employmentStatus,
-      statusNotes: data.statusNotes || null,
+      statusNotes: data.statusNotes || undefined,
     };
 
     const result = await dispatch(createDriver(payload));

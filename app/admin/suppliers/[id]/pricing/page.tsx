@@ -110,7 +110,9 @@ const TransportPricingPage = ({ params }: { params: Promise<{ id: string }> }) =
                       </span>
                     </TableCell>
                     <TableCell>
-                      {pricing.vehicleType?.vehicleTypeName || '-'}
+                      {pricing.vehicleType
+                        ? `${pricing.vehicleType.category}${pricing.vehicleType.make ? ` - ${pricing.vehicleType.make}` : ''}${pricing.vehicleType.model ? ` ${pricing.vehicleType.model}` : ''}`
+                        : '-'}
                     </TableCell>
                     <TableCell>
                       {formatPrice(pricing.basePrice, pricing.currency)}

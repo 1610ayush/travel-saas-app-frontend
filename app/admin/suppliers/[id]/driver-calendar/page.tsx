@@ -118,11 +118,9 @@ const DriverCalendarPage = ({ params }: { params: Promise<{ id: string }> }) => 
                 Manage driver availability schedules
               </p>
             </div>
-            {selectedDriverId && (
-              <Button onClick={() => router.push(`/admin/suppliers/${supplierId}/driver-calendar/new?driverId=${selectedDriverId}`)}>
-                Add Availability
-              </Button>
-            )}
+            <Button onClick={() => router.push(`/admin/suppliers/${supplierId}/driver-calendar/new`)}>
+              Add Availability
+            </Button>
           </div>
         </div>
 
